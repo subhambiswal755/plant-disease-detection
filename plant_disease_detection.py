@@ -1,5 +1,5 @@
 """
-Plant (Tomato) Disease Detection using Image Processing + Machine Learning
+Disease Detection using Image Processing + Machine Learning
 ===========================================================================
 Goal    : Look at a photo of a tomato leaf and say whether it is healthy or
           which disease it has.
@@ -30,9 +30,9 @@ np.random.seed(42)
 os.makedirs("results", exist_ok=True)
 IMG_SIZE = 128          # every image is resized to 128x128 pixels
 
-# ---------------------------------------------------------------------
+
 # STEP 1: LOAD IMAGES  (folder name = class label)
-# ---------------------------------------------------------------------
+
 class_dirs = sorted(d for d in os.listdir("data") if os.path.isdir(f"data/{d}"))
 class_names = [d.replace("Tomato___", "").replace("_", " ") for d in class_dirs]
 print("Classes:", class_names)
@@ -44,18 +44,18 @@ for idx, d in enumerate(class_dirs):
 labels = np.array(labels)
 print("Total images:", len(paths))
 
-# ---------------------------------------------------------------------
+
 # STEP 2: IMAGE PRE-PROCESSING
-# ---------------------------------------------------------------------
+
 def preprocess(path):
     img = cv2.imread(path)                            # read image (OpenCV loads as BGR)
     img = cv2.resize(img, (IMG_SIZE, IMG_SIZE))       # same size for every image
     img = cv2.GaussianBlur(img, (3, 3), 0)            # light blur removes noise
     return img
 
-# ---------------------------------------------------------------------
+
 # STEP 3: FEATURE EXTRACTION
-# ---------------------------------------------------------------------
+
 # A classic ML model can't take raw pixels well, so we describe each leaf with
 # numbers that capture what a human expert looks at:
 #   (a) COLOUR  - diseased spots are brown/yellow, healthy tissue is green
@@ -96,18 +96,18 @@ print("Extracting features...")
 X = np.array([extract_features(preprocess(p)) for p in paths])
 print("Feature matrix shape:", X.shape, "(images, features)")
 
-# ---------------------------------------------------------------------
+
 # STEP 4: TRAIN / TEST SPLIT  (80% train, 20% test, same class balance)
-# ---------------------------------------------------------------------
+
 idx_train, idx_test = train_test_split(np.arange(len(X)), test_size=0.2,
                                        stratify=labels, random_state=42)
 X_train, X_test = X[idx_train], X[idx_test]
 y_train, y_test = labels[idx_train], labels[idx_test]
 print(f"Train: {len(X_train)} | Test: {len(X_test)}")
 
-# ---------------------------------------------------------------------
+
 # STEP 5: COMPARE THREE CLASSIFIERS
-# ---------------------------------------------------------------------
+
 # StandardScaler puts all features on the same scale (important for SVM / KNN).
 models = {
     "SVM (RBF)":     make_pipeline(StandardScaler(), SVC(kernel="rbf", C=10, gamma="scale")),
@@ -126,9 +126,9 @@ for name, m in models.items():
     fitted[name] = m
     print(f"{name:14s} | 5-fold CV: {cv_scores.mean()*100:.1f}% (+/- {cv_scores.std()*100:.1f}) | Test: {acc*100:.1f}%")
 
-# ---------------------------------------------------------------------
+
 # STEP 6: DETAILED REPORT FOR THE BEST MODEL
-# ---------------------------------------------------------------------
+
 # Pick the best model using CROSS-VALIDATION accuracy (not the test set), so the
 # test set stays a truly unbiased final exam.
 best = max(summary, key=lambda k: summary[k]["cv_accuracy_mean"])
@@ -140,9 +140,9 @@ summary["classification_report"] = classification_report(y_test, pred, target_na
 json.dump(summary, open("results/metrics.json", "w"), indent=2)
 joblib.dump({"model": fitted[best], "classes": class_names}, "results/best_model.joblib")
 
-# ---------------------------------------------------------------------
+
 # STEP 7: PLOTS
-# ---------------------------------------------------------------------
+
 # Plot 1: confusion matrix
 cm = confusion_matrix(y_test, pred)
 plt.figure(figsize=(6, 5))
