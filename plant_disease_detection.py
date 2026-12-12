@@ -11,8 +11,6 @@ Run     : python plant_disease_detection.py
 """
 
 import os
-import glob
-import json
 import numpy as np
 import cv2                                            # OpenCV: image processing
 import joblib
