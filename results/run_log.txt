@@ -1,0 +1,22 @@
+Classes: ['Early blight', 'Late blight', 'Leaf Mold', 'healthy']
+Total images: 480
+Extracting features...
+Feature matrix shape: (480, 65) (images, features)
+Train: 384 | Test: 96
+SVM (RBF)      | 5-fold CV: 91.1% (+/- 1.8) | Test: 91.7%
+Random Forest  | 5-fold CV: 90.1% (+/- 3.7) | Test: 94.8%
+KNN (k=5)      | 5-fold CV: 85.7% (+/- 4.1) | Test: 88.5%
+
+Best model: SVM (RBF)
+              precision    recall  f1-score   support
+
+Early blight       0.92      0.96      0.94        24
+ Late blight       0.79      0.92      0.85        24
+   Leaf Mold       1.00      0.92      0.96        24
+     healthy       1.00      0.88      0.93        24
+
+    accuracy                           0.92        96
+   macro avg       0.93      0.92      0.92        96
+weighted avg       0.93      0.92      0.92        96
+
+Saved metrics, model and plots in results/
